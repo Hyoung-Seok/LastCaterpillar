@@ -22,6 +22,7 @@ public class CityGenerator : MonoBehaviour
     [SerializeField] private int seed;
     [SerializeField, Min(1)] private int width;
     [SerializeField, Min(2)] private int height;
+    [SerializeField, Min(0)] private int marginPerSide;
     [SerializeField, Min(1)] private int cellSize;
     [SerializeField, Min(0)] private int roadStartDepth;
 
@@ -50,7 +51,7 @@ public class CityGenerator : MonoBehaviour
         DestroyStructure();
         
         _prng = new Random(seed);
-        CityLayout = new CityLayout(seed, width, height, cellSize);
+        CityLayout = new CityLayout(seed, width, height, marginPerSide, cellSize);
         var areaGenerator = new AreaGenerator(_prng, CityLayout, areaConfig, buildingBandDepth);
         
         GenerateRoad();
@@ -85,8 +86,8 @@ public class CityGenerator : MonoBehaviour
 
     private void GenerateRoad()
     {
-        var horizontal = ChoseRoadLine(height);
-        var vertical = ChoseRoadLine(width);
+        var horizontal = ChoseRoadLine(CityLayout.Height);
+        var vertical = ChoseRoadLine(CityLayout.Width);
 
         var horizontalHash = new HashSet<int>();
         var verticalHash = new HashSet<int>();
@@ -98,9 +99,9 @@ public class CityGenerator : MonoBehaviour
                 var yy = h.startPos + w;
                 horizontalHash.Add(yy);
                 
-                if(yy >= height) continue;
+                if(yy >= CityLayout.Height) continue;
                 
-                for (var x = 0; x < width; ++x)
+                for (var x = 0; x < CityLayout.Width; ++x)
                 {
                     CityLayout.Cells[x, yy] = ECellType.Road;
                 }
@@ -114,9 +115,9 @@ public class CityGenerator : MonoBehaviour
                 var xx = v.startPos + w;
                 verticalHash.Add(xx);
                 
-                if(xx >= width) continue;
+                if(xx >= CityLayout.Width) continue;
 
-                for (var y = 0; y < height; ++y)
+                for (var y = 0; y < CityLayout.Height; ++y)
                 {
                     CityLayout.Cells[xx, y] = ECellType.Road;
                 }
@@ -125,12 +126,12 @@ public class CityGenerator : MonoBehaviour
 
         foreach (var h in horizontal)
         {
-            for (var x = 0; x < width; ++x)
+            for (var x = 0; x < CityLayout.Width; ++x)
             {
                 var up = h.startPos + h.width;
                 var down = h.startPos - 1;
                 
-                if (up < height && CityLayout.Cells[x, up] == ECellType.Empty) 
+                if (up < CityLayout.Height && CityLayout.Cells[x, up] == ECellType.Empty) 
                     CityLayout.Cells[x, up] = ECellType.CatWalk;
                 if (down >= 0 && CityLayout.Cells[x, down] == ECellType.Empty)
                     CityLayout.Cells[x, down] = ECellType.CatWalk;
@@ -139,14 +140,14 @@ public class CityGenerator : MonoBehaviour
 
         foreach (var v in vertical)
         {
-            for (var y = 0; y < height; ++y)
+            for (var y = 0; y < CityLayout.Height; ++y)
             {
                 var left = v.startPos - 1;
                 var right = v.startPos + v.width;
 
                 if (left >= 0 && CityLayout.Cells[left, y] == ECellType.Empty)
                     CityLayout.Cells[left, y] = ECellType.CatWalk;
-                if (right < width && CityLayout.Cells[right, y] == ECellType.Empty)
+                if (right < CityLayout.Width && CityLayout.Cells[right, y] == ECellType.Empty)
                     CityLayout.Cells[right, y] = ECellType.CatWalk;
             }
         }
@@ -183,10 +184,10 @@ public class CityGenerator : MonoBehaviour
         if (cityGround == null)
             return;
         
-        var sizeX = width * cellSize;
-        var sizeZ = height * cellSize;
+        var sizeX = CityLayout.Width * cellSize;
+        var sizeZ = CityLayout.Height * cellSize;
         var halfCellSize = cellSize / 2f;
-        var center = new Vector3((width - 1) * halfCellSize, groundYPos, (height - 1) * halfCellSize);
+        var center = new Vector3((CityLayout.Width - 1) * halfCellSize, groundYPos, (CityLayout.Height - 1) * halfCellSize);
         
         cityGround.transform.SetPositionAndRotation(center, Quaternion.Euler(90f, 0f, 0f));
         cityGround.transform.localScale = new Vector3(sizeX, sizeZ, 1);

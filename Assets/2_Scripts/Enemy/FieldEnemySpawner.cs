@@ -101,10 +101,12 @@ public class FieldEnemySpawner : MonoBehaviour
 
     private bool TryGetSpawnCellIndex(out Vector2Int spawnPoint)
     {
+        var bounds = _layout.PlayableBounds;
+        
         for (var i = 0; i < maxAttemptsCount; i++)
         {
-            var x = Random.Range(0, _layout.Width);
-            var y = Random.Range(0, _layout.Height);
+            var x = Random.Range(bounds.xMin, bounds.xMax);
+            var y = Random.Range(bounds.yMin, bounds.yMax);
 
             if (_layout.Cells[x, y] == ECellType.Road)
             {

@@ -11,24 +11,54 @@ public class CityGizmoDrawer : MonoBehaviour
     [SerializeField, Range(0.5f, 1f)] private float fillRatio = 0.9f;
     [SerializeField] private float height = 0.1f;
 
-    [Header("Type Color")] 
+    [Header("Type Color")]
     [SerializeField] private List<TypeColor> typeColors;
+
+    [Header("Playable Bounds")]
+    [SerializeField] private bool isDrawingPlayableBounds = true;
+    [SerializeField] private Color playableBoundsColor = Color.yellow;
 
     private CityGenerator _generator;
 
     private void OnDrawGizmos()
     {
-        if (isDrawing == false) return;
-
-        if (_generator == null)
+        if (isDrawing || isDrawingPlayableBounds)
         {
-            _generator = GetComponent<CityGenerator>();
+            if (_generator == null)
+            {
+                _generator = GetComponent<CityGenerator>();
+            }
+            
+            var layout = _generator.CityLayout;
+            if (layout == null) return;
+        
+            if(isDrawing)
+                DrawCall(layout);
+            
+            if (isDrawingPlayableBounds)
+                DrawPlayableBounds(layout);
         }
-        
-        var layout = _generator.CityLayout;
-        if (layout == null) return;
-        
-        DrawCall(layout);
+    }
+
+    private void DrawPlayableBounds(CityLayout layout)
+    {
+        var bounds = layout.PlayableBounds;
+        var cellSize = layout.CellSize;
+
+        // ConvertCellPosToWorld는 셀 "중심"을 반환하므로, 칸 모서리는 중심에서 반 칸 뺀 위치.
+        // xMax/yMax는 끝 미포함 인덱스라 그대로 쓰면 마지막 플레이 칸의 바깥 모서리가 된다.
+        var min = layout.ConvertCellPosToWorld(bounds.xMin, bounds.yMin);
+        var max = layout.ConvertCellPosToWorld(bounds.xMax, bounds.yMax);
+        var half = cellSize * 0.5f;
+        var offset = new Vector3(half, 0f, half);
+        min -= offset;
+        max -= offset;
+
+        var center = (min + max) * 0.5f + Vector3.up * height;
+        var size = new Vector3(max.x - min.x, 0f, max.z - min.z);
+
+        Gizmos.color = playableBoundsColor;
+        Gizmos.DrawWireCube(center, size);
     }
 
     private void DrawCall(CityLayout layout)

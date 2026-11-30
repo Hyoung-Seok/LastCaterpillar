@@ -179,8 +179,8 @@ public class FlowField : MonoBehaviour
     private void InitGrid()
     {
         _layout = cityGenerator.CityLayout;
-        _width = _layout.Width * sub;
-        _height = _layout.Height * sub;
+        _width = _layout.PlayableBounds.width * sub;
+        _height = _layout.PlayableBounds.height * sub;
         _cellSize = _layout.CellSize / (float)sub;
         _losRadiusCell = Mathf.CeilToInt(losRadius / _cellSize);
 
@@ -198,8 +198,9 @@ public class FlowField : MonoBehaviour
         }
 
         var half = _layout.CellSize * 0.5f;
+        var bounds = _layout.PlayableBounds;
         // 셀의 피봇을 중심이 아닌 좌하단으로 잡음.
-        _originCellPos = _layout.ConvertCellPosToWorld(0,0) - new Vector3(half, 0, half);
+        _originCellPos = _layout.ConvertCellPosToWorld(bounds.xMin, bounds.yMin) - new Vector3(half, 0, half);
     }
     
     private void BuildPassability()
@@ -255,6 +256,8 @@ public class FlowField : MonoBehaviour
     {
         var passableMap = new bool[_width *  _height];
         var obstacleIndex = new HashSet<Vector2Int>();
+        var subOffsetX = _layout.PlayableBounds.xMin * sub;
+        var subOffsetY = _layout.PlayableBounds.yMin * sub;
 
         // 장애물에 의해 막힌 셀 검사
         if (blockingObstacleParent != null)
@@ -281,7 +284,7 @@ public class FlowField : MonoBehaviour
             for (var y = 0; y < _height; ++y)
             {
                 passableMap[x * _height + y] =
-                    _layout.Cells[x / sub, y / sub] is ECellType.CatWalk or ECellType.Road
+                    _layout.Cells[(x + subOffsetX) / sub, (y + subOffsetY) / sub] is ECellType.CatWalk or ECellType.Road
                     && !obstacleIndex.Contains(new Vector2Int(x, y));
             }
         }

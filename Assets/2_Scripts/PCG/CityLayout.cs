@@ -6,17 +6,21 @@ public class CityLayout
     public int Seed { get; private set; }
     public int Width { get; private set; }
     public int Height { get; private set; }
+    public RectInt PlayableBounds { get; }
     public int CellSize { get; private set; }
-    public ECellType[,] Cells;
+    public readonly ECellType[,] Cells;
     
-    public CityLayout(int seed, int width, int height, int cellSize)
+    public CityLayout(int seed, int playableWidth, int playableHeight, int marginPerSide, int cellSize)
     {
         Seed = seed;
-        Width = width;
-        Height = height;
+        Width = playableWidth + (marginPerSide * 2);
+        Height = playableHeight + (marginPerSide * 2);
         CellSize = cellSize;
         
-        Cells = new ECellType[width, height];
+        PlayableBounds = new RectInt(marginPerSide, marginPerSide, 
+            playableWidth, playableHeight);
+        
+        Cells = new ECellType[Width, Height];
     }
 
     public Vector3 ConvertCellPosToWorld(int x, int y)
