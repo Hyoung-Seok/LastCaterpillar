@@ -158,7 +158,7 @@ public class CityGenerator : MonoBehaviour
 
         roadGenerator.GenerateRoad(horizontal, verticalHash, false, CityLayout);
         roadGenerator.GenerateRoad(vertical, horizontalHash, true, CityLayout);
-        roadGenerator.GenerateCrossRoad(horizontal, vertical, cellSize);
+        roadGenerator.GenerateCrossRoad(horizontal, vertical, CityLayout.CellSize);
         roadGenerator.GenerateCatWalk(CityLayout);
     }
     
@@ -188,9 +188,9 @@ public class CityGenerator : MonoBehaviour
         if (cityGround == null)
             return;
         
-        var sizeX = CityLayout.Width * cellSize;
-        var sizeZ = CityLayout.Height * cellSize;
-        var halfCellSize = cellSize / 2f;
+        var sizeX = CityLayout.Width * CityLayout.CellSize;
+        var sizeZ = CityLayout.Height * CityLayout.CellSize;
+        var halfCellSize = CityLayout.CellSize / 2f;
         var center = new Vector3((CityLayout.Width - 1) * halfCellSize, groundYPos, (CityLayout.Height - 1) * halfCellSize);
         
         cityGround.transform.SetPositionAndRotation(center, Quaternion.Euler(90f, 0f, 0f));

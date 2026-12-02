@@ -8,9 +8,9 @@ public class CityCollisionBuilder : MonoBehaviour
     [SerializeField] private GameObject boundaryWall;
     [SerializeField, Min(1)] private float wallHeight = 10f;
 
-    [Header("Structure Area Collider Config")] 
+    [Header("Block Collider")] 
     [SerializeField] private Transform blockColliderParent;
-    [SerializeField] private float blockColliderHeight = 10f;
+    [SerializeField, Min(1)] private float blockColliderHeight = 10f;
 
     private CityLayout _cityLayout;
     
