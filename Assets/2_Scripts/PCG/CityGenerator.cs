@@ -43,6 +43,10 @@ public class CityGenerator : MonoBehaviour
     [SerializeField] private GameObject boundaryWall;
     [SerializeField, Min(1)] private float wallYScale = 10f;
 
+    [Header("Structure Area Collider Config")] 
+    [SerializeField] private Transform structureColliderParent;
+    [SerializeField] private float structureColliderYScale = 10f;
+
     
     private Random _prng;
 
@@ -67,6 +71,7 @@ public class CityGenerator : MonoBehaviour
         
         PlaceGround();
         CreateWalls(CityLayout.PlayableBounds);
+        CreateStructureAreaCollider(CityLayout.PlayableBounds);
     }
 
     public void DestroyStructure()
@@ -82,6 +87,11 @@ public class CityGenerator : MonoBehaviour
         for (var i = buildingParent.childCount - 1; i >= 0; i--)
         {
             DestroyImmediate(buildingParent.GetChild(i).gameObject);
+        }
+
+        for (var i = structureColliderParent.childCount - 1; i >= 0; i--)
+        {
+            DestroyImmediate(structureColliderParent.GetChild(i).gameObject);
         }
     }
 
@@ -232,6 +242,60 @@ public class CityGenerator : MonoBehaviour
         wall.transform.localScale = new Vector3(wallWidth, wallYScale, 1);
         wall.name = objName;
     }
+
+    private void CreateStructureAreaCollider(RectInt bounds)
+    {
+        var visited = new bool[bounds.xMax * bounds.yMax];
+        var yOffset = structureColliderYScale * 0.5f;
+        var cSize = CityLayout.CellSize;
+        
+        for (var y = bounds.yMin; y < bounds.yMax; y++)
+        {
+            for (var x = bounds.xMin; x < bounds.xMax; x++)
+            {
+                if(!IsStructureCell(x,y) || visited[y * bounds.xMax + x])
+                    continue;
+                
+                var area = FindStructureArea(x, y);
+                
+                var minCellPos = CityLayout.ConvertCellPosToPoint(area.xMin, area.yMin);
+                var maxCellPos = CityLayout.ConvertCellPosToPoint(area.xMax, area.yMax);
+                
+                var center = (minCellPos + maxCellPos) * 0.5f;
+                center.y = yOffset;
+                
+                var col = new GameObject($"BlockCollider_{x}_{y}").AddComponent<BoxCollider>();
+                col.transform.parent = structureColliderParent;
+                col.transform.SetPositionAndRotation(center, Quaternion.identity);
+                col.size = new Vector3(area.width * cSize, structureColliderYScale, area.height * cSize);
+
+                for (var vx = area.xMin; vx < area.xMax; vx++)
+                {
+                    for (var vy = area.yMin; vy < area.yMax; vy++)
+                    {
+                        visited[vy * bounds.xMax + vx] = true;
+                    }
+                }
+            }
+        }
+    }
+
+    private RectInt FindStructureArea(int x, int y)
+    {
+        var ex = x;
+        var ey = y;
+
+        while (ex < CityLayout.PlayableBounds.xMax && IsStructureCell(ex, y))
+            ex++;
+
+        while (ey < CityLayout.PlayableBounds.yMax && IsStructureCell(x, ey))
+            ey++;
+        
+        return new RectInt(x, y, ex - x, ey - y);
+    }
+
+    private bool IsStructureCell(int x, int y) => CityLayout.Cells[x, y] is not
+        (ECellType.Road or ECellType.CatWalk);
     
     private void OnValidate()
     {
