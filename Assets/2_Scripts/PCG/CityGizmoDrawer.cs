@@ -43,17 +43,12 @@ public class CityGizmoDrawer : MonoBehaviour
     private void DrawPlayableBounds(CityLayout layout)
     {
         var bounds = layout.PlayableBounds;
-        var cellSize = layout.CellSize;
 
         // ConvertCellPosToWorld는 셀 "중심"을 반환하므로, 칸 모서리는 중심에서 반 칸 뺀 위치.
         // xMax/yMax는 끝 미포함 인덱스라 그대로 쓰면 마지막 플레이 칸의 바깥 모서리가 된다.
-        var min = layout.ConvertCellPosToWorld(bounds.xMin, bounds.yMin);
-        var max = layout.ConvertCellPosToWorld(bounds.xMax, bounds.yMax);
-        var half = cellSize * 0.5f;
-        var offset = new Vector3(half, 0f, half);
-        min -= offset;
-        max -= offset;
-
+        var min = layout.ConvertCellPosToPoint(bounds.xMin, bounds.yMin);
+        var max = layout.ConvertCellPosToPoint(bounds.xMax, bounds.yMax);
+        
         var center = (min + max) * 0.5f + Vector3.up * height;
         var size = new Vector3(max.x - min.x, 0f, max.z - min.z);
 
