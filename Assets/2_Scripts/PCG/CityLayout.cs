@@ -33,6 +33,14 @@ public class CityLayout
         return new Vector3(x * cellSize, 0f, y * cellSize);
     }
     
+    public Vector3 ConvertCellPosToPoint(int x, int y)
+    {
+        var pos = ConvertCellPosToWorld(x, y);
+        var point = new Vector3(pos.x - CellSize / 2f, pos.y, pos.z - CellSize / 2f);
+        
+        return point;
+    }
+    
     public Vector2Int? NearRoadDirection(int x, int y, int depth, System.Random rng)
     {
         Vector2Int[] dirs =

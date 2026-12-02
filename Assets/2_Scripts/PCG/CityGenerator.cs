@@ -39,6 +39,11 @@ public class CityGenerator : MonoBehaviour
     [SerializeField, Min(1f)] private float tileSize;
     [SerializeField] private float groundYPos = 0f;
     
+    [Header("Boundary Wall")]
+    [SerializeField] private GameObject boundaryWall;
+    [SerializeField, Min(1)] private float wallYScale = 10f;
+
+    
     private Random _prng;
 
     private void Awake()
@@ -61,6 +66,7 @@ public class CityGenerator : MonoBehaviour
             cityBuilder.GenerateBuilding(CityLayout, buildingBandDepth);
         
         PlaceGround();
+        CreateWalls(CityLayout.PlayableBounds);
     }
 
     public void DestroyStructure()
@@ -198,6 +204,33 @@ public class CityGenerator : MonoBehaviour
         mpb.SetVector(Shader.PropertyToID("_BaseMap_ST"), 
             new Vector4(sizeX / tileSize, sizeZ / tileSize, 0f, 0f));
         cityGround.SetPropertyBlock(mpb);
+    }
+
+    private void CreateWalls(RectInt bounds)
+    {
+        var leftBottom = CityLayout.ConvertCellPosToPoint(bounds.xMin, bounds.yMin);
+        var leftTop = CityLayout.ConvertCellPosToPoint(bounds.xMin, bounds.yMax);
+        var rightBottom = CityLayout.ConvertCellPosToPoint(bounds.xMax, bounds.yMin);
+        var rightTop = CityLayout.ConvertCellPosToPoint(bounds.xMax, bounds.yMax);
+        
+        CreateWall(leftBottom, leftTop, "LeftWall");
+        CreateWall(leftTop, rightTop, "TopWall");
+        CreateWall(rightTop, rightBottom, "RightWall");
+        CreateWall(rightBottom, leftBottom, "BottomWall");
+    }
+    
+    private void CreateWall(Vector3 start, Vector3 end, string objName)
+    {
+        var direction =  end - start;
+        var wallWidth = direction.magnitude;
+        
+        var center = (start + end) * 0.5f;
+        center.y = wallYScale * 0.5f;
+
+        var wall = Instantiate(boundaryWall, cityBuilder.BuildingParent);
+        wall.transform.SetPositionAndRotation(center, Quaternion.LookRotation(Vector3.Cross(direction, Vector3.up)));
+        wall.transform.localScale = new Vector3(wallWidth, wallYScale, 1);
+        wall.name = objName;
     }
     
     private void OnValidate()
