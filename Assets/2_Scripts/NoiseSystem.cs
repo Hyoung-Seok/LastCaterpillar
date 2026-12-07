@@ -40,7 +40,7 @@ public class NoiseSystem
 
     private void Dispatch((Vector3 pos, float radius) item)
     {
-        EnemyRegister.Instance.QueryForRadius(item.pos, item.radius, _buffer);
+        Registry.Enemy.QueryForRadius(item.pos, item.radius, _buffer);
         foreach (var e in _buffer)
         {
             e.OnHeardNoise(item.pos, Time.time);

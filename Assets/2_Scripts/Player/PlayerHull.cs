@@ -19,7 +19,7 @@ public class PlayerHull : MonoBehaviour, IAttackTarget
     private void Update()
     {
         var pos = transform.position;
-        EnemyRegister.Instance.QueryForRadius(pos, contactRadius, _buffer);
+        Registry.Enemy.QueryForRadius(pos, contactRadius, _buffer);
         
         foreach (var e in _buffer)
         {

@@ -33,7 +33,7 @@ public class TimedSelfDestructAttack : EnemyAttack, IPursuitAttack
     public override void Attack(Vector3 targetPos, IAttackTarget target)
     {
         var buffer = new List<Enemy>();
-        EnemyRegister.Instance.QueryForRadius(Self.Position, blastRadius, buffer);
+        Registry.Enemy.QueryForRadius(Self.Position, blastRadius, buffer);
 
         foreach (var e in buffer)
         {

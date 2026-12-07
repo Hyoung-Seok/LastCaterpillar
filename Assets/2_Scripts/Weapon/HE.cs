@@ -11,7 +11,7 @@ public class HE : Shell
 
     public override void OnHit()
     {
-        EnemyRegister.Instance.QueryForRadius(transform.position, _shellData.BlastRadius, _rangeBuffer);
+        Registry.Enemy.QueryForRadius(transform.position, _shellData.BlastRadius, _rangeBuffer);
 
         if (_rangeBuffer.Count <= 0) return;
 

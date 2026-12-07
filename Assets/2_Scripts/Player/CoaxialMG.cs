@@ -19,6 +19,8 @@ public class CoaxialMG : MonoBehaviour
     private List<Enemy> _hitCandidates;
     private List<Obstacle> _obstacleBuffer;
     private InputAction _fireAction;
+    private EnemyRegistry _enemyRegistry;
+    private ObstacleRegistry _obsRegistry;
 
     private readonly struct HitPick
     {
@@ -38,7 +40,6 @@ public class CoaxialMG : MonoBehaviour
     private float _nextFireTime;
     private bool _isOverheated;
     private float _heat = 0f;
-    private EnemyRegister _enemyRegister;
     private FlowField _flowField;
 
     private float _nextNoiseTime;
@@ -49,8 +50,9 @@ public class CoaxialMG : MonoBehaviour
 
     private void Start()
     {
-        _enemyRegister = EnemyRegister.Instance;
         _flowField = FlowField.Instance;
+        _enemyRegistry = Registry.Enemy;
+        _obsRegistry = Registry.Obs;
         
         _rounds = new Queue<Round>();
         _firedRounds = new List<Round>();
@@ -138,8 +140,8 @@ public class CoaxialMG : MonoBehaviour
         // 총알이 이동한 거리를 감싸는 반지름 범위 계산
         var radius = half + config.HitRadius;
             
-        _enemyRegister.QueryForRadius(mid, radius, _hitCandidates);
-        _enemyRegister.QueryObstacleForRadius(mid, half + _enemyRegister.MaxObsBodyRadius, _obstacleBuffer);
+        _enemyRegistry.QueryForRadius(mid, radius, _hitCandidates);
+        _obsRegistry.QueryForRadius(mid, half + _obsRegistry.MaxObsBodyRadius, _obstacleBuffer);
 
         foreach (var obs in _obstacleBuffer)
         {

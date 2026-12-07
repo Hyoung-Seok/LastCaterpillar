@@ -90,16 +90,13 @@ public abstract class Enemy : MonoBehaviour, IRepulsionSource, ISteeringSource, 
     
     private void OnEnable()
     {
-        EnemyRegister.Instance.RegisterEnemy(this);
+        Registry.Enemy.Register(this);
         OnSpawned();
     }
 
     private void OnDisable()
     {
-        var register = EnemyRegister.Instance;
-        
-        if(register != null)
-            register.UnRegisterEnemy(this);
+        Registry.Enemy?.UnRegister(this);
         
         OnDespawned();
     }

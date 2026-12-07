@@ -1,66 +1,48 @@
 using System;
+using UnityEngine;
 using System.Collections.Generic;
 using Unity.Profiling;
-using UnityEngine;
 
-public class EnemyRegister : MonoBehaviour
+public class EnemyRegistry
 {
-    public float MaxObsBodyRadius {get; private set;}
+    private readonly EnemyRegistrySetting _setting;
+    private readonly ObstacleRegistry _obsRegistry;
     
-    [SerializeField, Min(1), 
-     Tooltip("가장 큰 적의 지름(BodyRadius × 2) 이상이어야 함")] private int enemyHashCellSize = 1;
-    [SerializeField, Min(1),
-    Tooltip("이 해시의 최대 판정 거리(influenceRadius, 적+장애물 반지름 합) 이상이어야 함")] private int obstacleHashCellSize = 2;
+    private readonly List<Enemy> _enemyList;
+    private readonly List<IRepulsionReceiver> _repulsionsReceivers;
+    private readonly List<EnemyGroup> _fieldEnemyGroup;
     
-    [SerializeField] private Transform smallObstacleParent;
-    [SerializeField] private PlayerHull atkTarget;
-     
-    private List<Enemy> _enemyList;
-    private List<IRepulsionReceiver> _repulsionsReceivers;
-    private List<EnemyGroup> _fieldEnemyGroup;
+    private readonly List<Enemy> _pendingRemove;
+    private readonly List<EnemyGroup> _pendingGroup;
     
-    private SpatialHash<Enemy> _enemyHash;
-    private SpatialHash<Obstacle> _obstacleHash;
+    private readonly SpatialHash<Enemy> _enemyHash;
+    private readonly List<SpatialEntry<Enemy>> _enemyBuffer;
+    private readonly List<SpatialEntry<Obstacle>> _obstacleBuffer;
 
-    private List<SpatialEntry<Enemy>> _enemyBuffer;
-    private List<SpatialEntry<Obstacle>> _obstacleBuffer;
-
-    private List<Enemy> _pendingRemove;
-    private List<EnemyGroup> _pendingGroup;
-
-    private static EnemyRegister _instance;
-    private static bool _isDestroy = false;
-    
     private static readonly ProfilerMarker s_Prepare = new ("EnemyRegister.Prepare");
     private static readonly ProfilerMarker s_GroupTick = new ("EnemyRegister.GroupTick");
     private static readonly ProfilerMarker s_HashInsert = new("EnemyRegister.HashInsert");
     private static readonly ProfilerMarker s_Repulsion = new ("EnemyRegister.Repulsion");
     private static readonly ProfilerMarker s_MoveAll = new("EnemyRegister.MoveAll");
 
-    public static EnemyRegister Instance
+    public EnemyRegistry(EnemyRegistrySetting setting, ObstacleRegistry obsRegistry)
     {
-        get
-        {
-            if (_isDestroy)
-                return null;
-            
-            if (_instance == null)
-            {
-                _instance = FindAnyObjectByType<EnemyRegister>();
-                
-                if (_instance == null)
-                {
-                    Debug.LogError($"{nameof(EnemyRegister)} not found.");
-                    return null;
-                }
-            }
-            
-            _instance.EnsureInit();
-            return _instance;
-        }
-    }
+        _setting = setting;
+        _obsRegistry = obsRegistry;
+        
+        _enemyList = new List<Enemy>();
+        _repulsionsReceivers = new List<IRepulsionReceiver>();
+        _fieldEnemyGroup = new List<EnemyGroup>();
+        
+        _pendingRemove = new List<Enemy>();
+        _pendingGroup = new List<EnemyGroup>();
 
-    public void RegisterEnemy(Enemy enemy)
+        _enemyHash = new SpatialHash<Enemy>(setting.CellSize);
+        _enemyBuffer = new List<SpatialEntry<Enemy>>();
+        _obstacleBuffer = new List<SpatialEntry<Obstacle>>();
+    }
+    
+    public void Register(Enemy enemy)
     {
         _enemyList.Add(enemy);
         
@@ -68,50 +50,31 @@ public class EnemyRegister : MonoBehaviour
             _repulsionsReceivers.Add(r);
         
         if(enemy.AtkController != null)
-            enemy.AtkController.SetEnemyAtkTarget(atkTarget);
+            enemy.AtkController.SetEnemyAtkTarget(_setting.AtkTarget);
     }
-
-    public void UnRegisterEnemy(Enemy enemy)
+    
+    public void UnRegister(Enemy enemy)
     {
         _pendingRemove.Add(enemy);
     }
 
-    public void RegisterFieldEnemyGroup(EnemyGroup group)
+    public void RegisterEnemyGroup(EnemyGroup group)
     {
         _fieldEnemyGroup.Add(group);
     }
 
-    public void UnRegisterFieldEnemyGroup(EnemyGroup group)
+    public void UnRegisterEnemyGroup(EnemyGroup group)
     {
         _pendingGroup.Add(group);
     }
-
+    
     public void QueryForRadius(Vector3 center, float radius, List<Enemy> buffer)
     {
         _enemyHash.QueryForRadius(center, radius, buffer);   
     }
 
-    public void QueryObstacleForRadius(Vector3 center, float radius, List<Obstacle> buffer)
+    public void Tick(float dt)
     {
-        _obstacleHash.QueryForRadius(center, radius, buffer);
-    }
-
-    private void Awake()
-    {
-        if (_instance != null && _instance != this)
-        {
-            Debug.LogError("EnemyRegister 씬에 둘 이상 존재.");
-            return;
-        }
-        
-        _isDestroy = false;
-        _instance = this;
-        EnsureInit();
-    }
-
-    private void Update()
-    {
-        var dt = Time.deltaTime;
         using (s_Prepare.Auto())
         {
             _enemyHash.Clear();
@@ -143,7 +106,7 @@ public class EnemyRegister : MonoBehaviour
                 var selfMass = self.Mass;
                 
                 _enemyHash.Query(selfPos, _enemyBuffer);
-                _obstacleHash.Query(selfPos, _obstacleBuffer);
+                _obsRegistry.Query(selfPos, _obstacleBuffer);
                 
                 // 분리
                 var correction = Vector3.zero;   // 이번 프레임에 내가 물러나야 할 변위
@@ -235,7 +198,6 @@ public class EnemyRegister : MonoBehaviour
 
         FlushPending();
     }
-
     
     // 장애물 조향 계산
     private bool TryCalculateSteering(Vector3 away, float dist, ISteeringSource item,
@@ -267,51 +229,16 @@ public class EnemyRegister : MonoBehaviour
         _pendingRemove.Clear();
         _pendingGroup.Clear();
     }
+}
+
+[Serializable]
+public struct EnemyRegistrySetting
+{
+    private const string Description = "가장 큰 적의 지름(BodyRadius × 2) 이상이어야 함";
     
-    private void EnsureInit()
-    {
-        if (_enemyList != null) return;
-        
-        _enemyList = new List<Enemy>();
-        _repulsionsReceivers = new List<IRepulsionReceiver>();
-        _fieldEnemyGroup = new List<EnemyGroup>();
-        
-        _pendingRemove = new List<Enemy>();
-        _pendingGroup = new List<EnemyGroup>();
-        
-        _enemyHash = new SpatialHash<Enemy>(enemyHashCellSize);
-        _obstacleHash = new SpatialHash<Obstacle>(obstacleHashCellSize);
+    [SerializeField, Min(1), Tooltip(Description)] private int cellSize;
+    [SerializeField] private PlayerHull atkTarget;
 
-        _enemyBuffer = new List<SpatialEntry<Enemy>>();
-        _obstacleBuffer = new List<SpatialEntry<Obstacle>>();
-
-        MaxObsBodyRadius = 0f;
-        
-        if (smallObstacleParent != null)
-        {
-            for (var i = 0; i < smallObstacleParent.childCount; ++i)
-            {
-                if (smallObstacleParent.GetChild(i).TryGetComponent(out Obstacle obstacle))
-                {
-                    _obstacleHash.Insert(obstacle);
-                    MaxObsBodyRadius = Mathf.Max(MaxObsBodyRadius, obstacle.BodyRadius);
-                }
-            }
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (_instance == this)
-        {
-            _instance = null;
-            _isDestroy = true;
-        }
-    }
-
-    private void OnValidate()
-    {
-        if(atkTarget == null)
-            Debug.LogWarning("atkTarget이 null 입니다.");
-    }
+    public int CellSize => cellSize;
+    public PlayerHull AtkTarget => atkTarget;
 }

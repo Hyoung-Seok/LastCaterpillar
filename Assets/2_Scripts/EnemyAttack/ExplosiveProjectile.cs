@@ -15,7 +15,7 @@ public class ExplosiveProjectile : EnemyProjectile
         if(dis < explodeRadius)
             Target.TakeDamage(Damage);
         
-        EnemyRegister.Instance.QueryForRadius(curPos, explodeRadius, _buffer);
+        Registry.Enemy.QueryForRadius(curPos, explodeRadius, _buffer);
 
         foreach (var e in _buffer)
         {

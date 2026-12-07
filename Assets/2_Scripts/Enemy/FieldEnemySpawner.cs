@@ -18,23 +18,21 @@ public class FieldEnemySpawner : MonoBehaviour
     [SerializeField] private GroupConfig groupConfig;
 
     private CityLayout _layout;
-    private EnemyRegister _enemyRegister;
     private List<Vector2Int> _spawnPoints = new List<Vector2Int>();
     
     private void Start()
     {
         var cityGenerator = FindAnyObjectByType<CityGenerator>();
-        _enemyRegister = FindAnyObjectByType<EnemyRegister>();
-
+        
         if (cityGenerator == null)
         {
             Debug.LogError($"{nameof(CityGenerator)} could not be found.");
             return;
         }
 
-        if (_enemyRegister == null)
+        if (Registry.Enemy == null)
         {
-            Debug.LogError($"{nameof(EnemyRegister)} could not be found.");
+            Debug.LogError($"{nameof(Registry)} could not be found.");
             return;
         }
         
@@ -86,7 +84,7 @@ public class FieldEnemySpawner : MonoBehaviour
         var spawnCount = Random.Range(minFieldSpawnCount, maxFieldSpawnCount + 1);
         
         var group = new EnemyGroup(groupConfig, pos, spawnCount, Time.time);
-        _enemyRegister.RegisterFieldEnemyGroup(group);
+        Registry.Enemy.RegisterEnemyGroup(group);
 
         for (var i = 0; i < spawnCount; i++)
         {

@@ -81,7 +81,7 @@ public class EnemyGroup
         _aliveCount--;
 
         if (_aliveCount <= 0)
-            EnemyRegister.Instance.UnRegisterFieldEnemyGroup(this);
+            Registry.Enemy.UnRegisterEnemyGroup(this);
     }
 
     private void PickMoveDir()
