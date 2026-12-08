@@ -11,15 +11,7 @@ public class SpatialHash<T> where T : ISpatialItem
         _cellSize = size;
     }
 
-    public void Clear()
-    {
-        foreach (var b in _buckets.Values)
-        {
-            b.Clear();
-        }
-    }
-
-    public void Insert(T agent)
+    public long Insert(T agent)
     {
         var pos = agent.Position;
         
@@ -34,6 +26,34 @@ public class SpatialHash<T> where T : ISpatialItem
         }
         
         bucket.Add(new SpatialEntry<T>(agent, pos));
+
+        return key;
+    }
+
+    public void Remove(T agent, long key)
+    {
+        if(!_buckets.TryGetValue(key, out var bucket))
+        {
+            return;
+        }
+        
+        for (var i = 0; i < bucket.Count; i++)
+        {
+            if (!ReferenceEquals(agent, bucket[i].Item))
+                continue;
+
+            (bucket[i], bucket[^1]) = (bucket[^1], bucket[i]);
+            bucket.RemoveAt(bucket.Count - 1);
+            return;
+        }
+    }
+    
+    public void Clear()
+    {
+        foreach (var b in _buckets.Values)
+        {
+            b.Clear();
+        }
     }
 
     public void Query(Vector3 pos, List<SpatialEntry<T>> result)
@@ -82,7 +102,7 @@ public class SpatialHash<T> where T : ISpatialItem
             }
         }
     }
-
+    
     private long Key(int cx, int cy) => ((long)cx << 32) | (uint)cy;
 }
 

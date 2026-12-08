@@ -8,13 +8,32 @@ public class ObstacleRegistry
     
     private readonly ObstacleSetting _setting;
     private readonly SpatialHash<Obstacle> _obstacleHash;
+    private readonly Dictionary<Obstacle, long> _obstacleKeyMap;
 
     public ObstacleRegistry(ObstacleSetting setting)
     {
         _setting = setting;
         _obstacleHash = new SpatialHash<Obstacle>(_setting.CellSize);
-        
-        GetObstacle();
+        _obstacleKeyMap = new Dictionary<Obstacle, long>();
+    }
+
+    public void Register(Obstacle obstacle)
+    {
+        MaxObsBodyRadius = Mathf.Max(obstacle.BodyRadius, MaxObsBodyRadius);
+
+        if (_obstacleKeyMap.ContainsKey(obstacle))
+            return;
+
+        var key = _obstacleHash.Insert(obstacle);
+        _obstacleKeyMap.Add(obstacle, key);
+    }
+
+    public void UnRegister(Obstacle obstacle)
+    {
+        if (_obstacleKeyMap.Remove(obstacle, out var key))
+        {
+            _obstacleHash.Remove(obstacle, key);
+        }
     }
 
     public void Query(Vector3 pos, List<SpatialEntry<Obstacle>> obstacle)
@@ -26,35 +45,13 @@ public class ObstacleRegistry
     {
         _obstacleHash.QueryForRadius(center, radius, buffer);
     }
-
-    private void GetObstacle()
-    {
-        var obsParent = _setting.Parent;
-
-        if (obsParent == null)
-        {
-            return;
-        }
-
-        for (var i = 0; i < obsParent.childCount; ++i)
-        {
-            if (obsParent.GetChild(i).TryGetComponent(out Obstacle obstacle))
-            {
-                _obstacleHash.Insert(obstacle);
-                MaxObsBodyRadius = Mathf.Max(MaxObsBodyRadius, obstacle.BodyRadius);
-            }
-        }
-    }
 }
 
 [Serializable]
 public struct ObstacleSetting
 {
     private const string Description = "이 해시의 최대 판정 거리(influenceRadius, 적+장애물 반지름 합) 이상이어야 함";
-
     [SerializeField, Min(1), Tooltip(Description)] private int cellSize;
-    [SerializeField] private Transform parent;
     
-    public Transform Parent => parent;
     public int CellSize => cellSize;
 }

@@ -18,4 +18,14 @@ public class Obstacle : MonoBehaviour, IRepulsionSource, ISteeringSource
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, BodyRadius);
     }
+
+    private void OnEnable()
+    {
+        Registry.Obs.Register(this);
+    }
+
+    private void OnDisable()
+    {
+        Registry.Obs?.UnRegister(this);
+    }
 }
