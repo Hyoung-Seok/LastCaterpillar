@@ -8,6 +8,8 @@ public class CityLayout
     public int Height { get; private set; }
     public RectInt PlayableBounds { get; }
     public int CellSize { get; private set; }
+    public List<(int startPos, int width)> HorizontalRoad {get; private set;}
+    public List<(int startPos, int width)> VerticalRoad {get; private set;}
     public readonly ECellType[,] Cells;
     
     public CityLayout(int seed, int playableWidth, int playableHeight, int marginPerSide, int cellSize)
@@ -32,6 +34,11 @@ public class CityLayout
     {
         return new Vector3(x * cellSize, 0f, y * cellSize);
     }
+
+    public Vector2Int ConvertWorldToCellPos(Vector3 pos)
+    {
+        return new Vector2Int(Mathf.RoundToInt(pos.x / CellSize), Mathf.RoundToInt(pos.z / CellSize));
+    }
     
     public Vector3 ConvertCellPosToPoint(int x, int y)
     {
@@ -39,6 +46,12 @@ public class CityLayout
         var point = new Vector3(pos.x - CellSize / 2f, pos.y, pos.z - CellSize / 2f);
         
         return point;
+    }
+
+    public void SetRoad(List<(int startPos, int width)> horizontalRoad, List<(int startPos, int width)> verticalRoad)
+    {
+        HorizontalRoad = horizontalRoad;
+        VerticalRoad = verticalRoad;
     }
     
     public Vector2Int? NearRoadDirection(int x, int y, int depth, System.Random rng)

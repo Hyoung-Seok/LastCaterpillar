@@ -13,11 +13,14 @@ public class CityGenerator : MonoBehaviour
     [Header("Debug")] 
     [SerializeField] private bool liveDebugMode;
     [SerializeField] private bool isGenerateBuilding;
+    // 임시로 플레이어 위치 받아오기위해 참조
+    [SerializeField] private Transform playerPos;
     
     [Header("Components")]
     [SerializeField] private CityBuilder cityBuilder;
     [SerializeField] private RoadGenerator roadGenerator;
     [SerializeField] private CityCollisionBuilder cityCollisionBuilder;
+    [SerializeField] private ObstacleGenerator obstacleGenerator;
 
     [Header("City Config")] 
     [SerializeField] private int seed;
@@ -60,6 +63,7 @@ public class CityGenerator : MonoBehaviour
         
         if(isGenerateBuilding)
             cityBuilder.GenerateBuilding(CityLayout, buildingBandDepth);
+        obstacleGenerator.GenerateTrafficArea(CityLayout, _prng, playerPos.position);
         
         PlaceGround();
         cityCollisionBuilder.Create(CityLayout);
@@ -156,6 +160,7 @@ public class CityGenerator : MonoBehaviour
             }
         }
 
+        CityLayout.SetRoad(horizontal, vertical);
         roadGenerator.GenerateRoad(horizontal, verticalHash, false, CityLayout);
         roadGenerator.GenerateRoad(vertical, horizontalHash, true, CityLayout);
         roadGenerator.GenerateCrossRoad(horizontal, vertical, CityLayout.CellSize);
