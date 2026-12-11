@@ -1,0 +1,33 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <ui:VisualElement name="Root" style="flex-direction: column; padding-top: 4px; padding-bottom: 4px;">
+        <ui:Label text="서브셀 블럭 상태" name="Title" style="font-size: 14px; -unity-font-style: bold; margin-top: 2px; margin-bottom: 6px;"/>
+        <ui:Toggle label="기즈모 활성화" name="DebugMode" binding-path="isDebug" value="false" style="margin-bottom: 8px;"/>
+
+        <!-- 위쪽(1·2) = 로컬 +Z = forward, 오른쪽(2·4) = 로컬 +X -->
+        <ui:VisualElement name="GridWithAxes" style="flex-direction: row; align-items: stretch;">
+
+            <!-- Z축 (파랑, 위쪽 방향) -->
+            <ui:VisualElement name="ZAxis" style="width: 28px; flex-direction: column; align-items: center; margin-right: 4px;">
+                <ui:Label text="Z" style="color: rgb(80, 140, 255); -unity-font-style: bold; -unity-text-align: middle-center; padding: 0; margin: 0;"/>
+                <ui:Label text="▲" style="color: rgb(80, 140, 255); font-size: 14px; -unity-text-align: middle-center; padding: 0; margin: 0 0 -4px 0;"/>
+                <ui:VisualElement style="width: 3px; flex-grow: 1; background-color: rgb(80, 140, 255);"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="GridColumn" style="flex-grow: 1; flex-direction: column;">
+                <ui:VisualElement name="SubCellGroup" style="flex-direction: row; flex-wrap: wrap; justify-content: space-between;">
+                    <ui:Button text="Blocked" name="SubCell_1" style="width: 49%; height: 56px; margin: 0 0 4px 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 255, 255); background-color: rgb(255, 0, 0);"/>
+                    <ui:Button text="Blocked" name="SubCell_2" style="width: 49%; height: 56px; margin: 0 0 4px 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 255, 255); background-color: rgb(255, 0, 0);"/>
+                    <ui:Button text="Blocked" name="SubCell_3" style="width: 49%; height: 56px; margin: 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 255, 255); background-color: rgb(255, 0, 0);"/>
+                    <ui:Button text="Blocked" name="SubCell_4" style="width: 49%; height: 56px; margin: 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 255, 255); background-color: rgb(255, 0, 0);"/>
+                </ui:VisualElement>
+
+                <!-- X축 (빨강, 오른쪽 방향) -->
+                <ui:VisualElement name="XAxis" style="flex-direction: row; align-items: center; height: 20px; margin-top: 4px;">
+                    <ui:VisualElement style="height: 3px; flex-grow: 1; background-color: rgb(255, 80, 80);"/>
+                    <ui:Label text="▶" style="color: rgb(255, 80, 80); font-size: 14px; -unity-text-align: middle-center; padding: 0; margin: 0 0 0 -4px;"/>
+                    <ui:Label text="X" style="color: rgb(255, 80, 80); -unity-font-style: bold; -unity-text-align: middle-center; padding: 0; margin: 0 0 0 4px;"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
