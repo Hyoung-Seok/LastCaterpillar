@@ -29,6 +29,8 @@ public class ObstacleGenerator : MonoBehaviour
         var segments = CollectTrafficArea();
         FilterTrafficArea(segments, playerSpawnPos);
         ChooseTrafficArea(segments, prng);
+        
+        _layout.SetTrafficArea(_trafficArea);
     }
 
     private List<RectInt> CollectTrafficArea()
