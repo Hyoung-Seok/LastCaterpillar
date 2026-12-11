@@ -107,3 +107,10 @@ InitTestScene*.unity*
 
 # JetBrains Rider (IDE 개인 작업 상태)
 .idea/
+
+# UI Builder가 자동 생성하는 UXML 스키마
+/UIElementsSchema/
+
+# RiderFlow 개인 작업 상태(씬 섹션·북마크)
+/[Aa]ssets/RiderFlow.UserData/
+/[Aa]ssets/RiderFlow.UserData.meta
