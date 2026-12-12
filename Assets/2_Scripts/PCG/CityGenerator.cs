@@ -85,6 +85,7 @@ public class CityGenerator : MonoBehaviour
         }
         
         cityCollisionBuilder.Clear();
+        obstacleGenerator.Clear();
     }
 
     public void UpdateAssetData()

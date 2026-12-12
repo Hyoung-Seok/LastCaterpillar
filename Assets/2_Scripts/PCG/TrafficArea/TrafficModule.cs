@@ -25,13 +25,11 @@ public class TrafficModule : MonoBehaviour
         var prevMatrix = Gizmos.matrix;
         Gizmos.matrix = transform.localToWorldMatrix;
         
-        var parentCenter = transform.position;
         var halfCellSize = SubCellSize * 0.5f;
 
         for (var i = 0; i < blockedSubCells.Length; i++)
         {
-            var center = new Vector3(parentCenter.x + (halfCellSize * Dirs[i].x), 0f,
-                parentCenter.z + (halfCellSize * Dirs[i].y));
+            var center = new Vector3(halfCellSize * Dirs[i].x, 0f, halfCellSize * Dirs[i].y);
             var scale = new Vector3(SubCellSize, 0.2f, SubCellSize);
             
             var color = blockedSubCells[i] ? Color.red : Color.green;

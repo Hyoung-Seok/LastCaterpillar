@@ -5,15 +5,22 @@ using Random = System.Random;
 [RequireComponent(typeof(CityGenerator))]
 public class ObstacleGenerator : MonoBehaviour
 {
+    [Header("Components")]
+    [SerializeField] private Transform trafficAreaParent;
+    
     [Header("Traffic Area Setting")] 
-    [SerializeField, Min(1), Tooltip("교통 체증 구역의 최소 너비")] private int trafficAreaMinLength = 4;
-    [SerializeField, Min(0), Tooltip("맵에 존재하는 교통 체증 구역 개수")] private int trafficAreaCount = 3;
+    [SerializeField, Min(1), Tooltip("교통 체증 구역의 최소 길이")] private int trafficAreaMinLength = 4;
+    [SerializeField, Min(0), Tooltip("맵에 존재하는 교통 체증 구역 개수")] private int passableTrafficAreaCount = 3;
+    [SerializeField, Min(0), Tooltip("맵에 존재하는 통행 불가능한 교통 체증 구역 개수")] private int nonPassableTrafficAreaCount = 1;
     [SerializeField, Min(1), Tooltip("각 교통 체증 간 최소 거리(칸)")] private int eachTrafficAreaMinDistance = 15;
+
+    [Header("Test Object")] 
+    [SerializeField] private TrafficModule startEndPoint;
     
     private CityLayout _layout;
-    private List<RectInt> _trafficArea;
+    private List<TrafficArea> _trafficAreas;
     
-    private static Vector2Int[] _dirs =
+    private static readonly Vector2Int[] Dirs =
     {
         Vector2Int.up,
         Vector2Int.down,
@@ -24,21 +31,59 @@ public class ObstacleGenerator : MonoBehaviour
     public void GenerateTrafficArea(CityLayout layout, Random prng, Vector3 playerSpawnPos)
     {
         _layout = layout;
-        _trafficArea = new List<RectInt>();
+        _trafficAreas = new List<TrafficArea>();
         
         var segments = CollectTrafficArea();
         FilterTrafficArea(segments, playerSpawnPos);
         ChooseTrafficArea(segments, prng);
         
-        _layout.SetTrafficArea(_trafficArea);
+        _layout.SetTrafficArea(_trafficAreas);
+        FillTrafficArea();
     }
 
-    private List<RectInt> CollectTrafficArea()
+    public void Clear()
+    {
+        for (var i = trafficAreaParent.childCount - 1; i >= 0; --i)
+        {
+            DestroyImmediate(trafficAreaParent.GetChild(i).gameObject);
+        }
+    }
+
+    private void FillTrafficArea()
+    {
+        foreach (var area in _trafficAreas)
+        {
+            var along = area.IsHorizontal ? Vector2Int.right : Vector2Int.up;     // 구간이 뻗는 방향
+            var across = area.IsHorizontal ? Vector2Int.up : Vector2Int.right;    // 도로를 가로지르는 방향
+            var length = area.IsHorizontal ? area.Bounds.width : area.Bounds.height;    // along 방향 칸 수(t)
+            var span = area.IsHorizontal ? area.Bounds.height : area.Bounds.width;      // across 방향 칸 수(k)
+
+            PlaceCap(area.Bounds, along, across, length, span, true);
+            PlaceCap(area.Bounds, along, across, length, span, false);
+        }
+    }
+
+    private void PlaceCap(RectInt bounds, Vector2Int along, Vector2Int across, int length, int span, bool isStart)
+    {
+        var startCell = isStart ? bounds.min : bounds.min + along * (length - 1);
+        var outWard = isStart ? -along : along;
+        var rot = Quaternion.LookRotation(new Vector3(outWard.x, 0, outWard.y));
+
+        for (var i = 0; i < span; ++i)
+        {
+            var cur = startCell + across * i;
+            var pos = _layout.ConvertCellPosToWorld(cur.x, cur.y);
+
+            Instantiate(startEndPoint, pos, rot, trafficAreaParent);
+        }
+    }
+
+    private List<(RectInt bound, bool isHorizontal)> CollectTrafficArea()
     {
         var horizontalRoads = _layout.HorizontalRoad;
         var verticalRoads = _layout.VerticalRoad;
 
-        var segments = new List<RectInt>();
+        var segments = new List<(RectInt bound, bool isHorizontal)>();
         
         // 가로 도로 기준으로 뽑기
         foreach (var (startPos, roadWidth) in horizontalRoads)
@@ -61,7 +106,7 @@ public class ObstacleGenerator : MonoBehaviour
                 // 영역 구하기(startPos는 도로 영역이므로 아래쪽 한칸 보도블럭까지 포함해야함)
                 // 반대로 높이는 위쪽의 보도블럭까지 포함하도록
                 var rect = new RectInt(x, startPos - 1, width, roadWidth + 2);
-                segments.Add(rect);
+                segments.Add((rect, true));
             }
         }
         
@@ -80,14 +125,14 @@ public class ObstacleGenerator : MonoBehaviour
                     continue;
 
                 var rect = new RectInt(startPos - 1, y, width + 2, height);
-                segments.Add(rect);
+                segments.Add((rect, false));
             }
         }
 
         return segments;
     }
 
-    private void FilterTrafficArea(List<RectInt> segments, Vector3 spawnPos)
+    private void FilterTrafficArea(List<(RectInt bounds, bool)> segments, Vector3 spawnPos)
     {
         var playerBounds = _layout.PlayableBounds;
         var inPlayerCell = _layout.ConvertWorldToCellPos(spawnPos);
@@ -95,38 +140,46 @@ public class ObstacleGenerator : MonoBehaviour
         for (var i = segments.Count - 1; i >= 0; --i)
         {
             // 플레이 영역이 아닌 곳에 있는 Rect 제외
-            if (segments[i].xMin < playerBounds.xMin || segments[i].xMax > playerBounds.xMax ||
-                segments[i].yMin < playerBounds.yMin || segments[i].yMax > playerBounds.yMax)
+            if (segments[i].bounds.xMin < playerBounds.xMin || segments[i].bounds.xMax > playerBounds.xMax ||
+                segments[i].bounds.yMin < playerBounds.yMin || segments[i].bounds.yMax > playerBounds.yMax)
             {
                 segments.RemoveAt(i);
                 continue;
             }
 
             // 플레이어가 속해있는 칸 제외
-            if (segments[i].Contains(inPlayerCell))
+            if (segments[i].bounds.Contains(inPlayerCell))
             {
                 segments.RemoveAt(i);
             }
         }
     }
 
-    private void ChooseTrafficArea(List<RectInt> segments, Random prng)
+    private void ChooseTrafficArea(List<(RectInt bound, bool isHorizontal)> segments, Random prng)
     {
         Shuffle(segments, prng);
 
+        var p = passableTrafficAreaCount;
+        var np = nonPassableTrafficAreaCount;
+
         for (var i = 0; i < segments.Count; i++)
         {
-            if (CanPlaceTrafficArea(segments[i]))
-            {
-                _trafficArea.Add(segments[i]);
-            }
+            if (np == 0 && p == 0) break;
+            if (!CanPlaceTrafficArea(segments[i].bound))
+                continue;
 
-            if (_trafficArea.Count >= trafficAreaCount)
-                return;
+            var isPassable = p > 0;
+
+            if (isPassable)
+                p--;
+            else
+                np--;
+            
+            _trafficAreas.Add(new TrafficArea(segments[i].bound, segments[i].isHorizontal, isPassable));
         }
 
-        if(trafficAreaCount != 0)
-            Debug.LogWarning($"지정된 개수는 {trafficAreaCount} 개지만, {_trafficArea.Count} 개만 생성되었습니다.");
+        if(p > 0 || np > 0)
+            Debug.LogWarning($"passable 구역이 {p}개 적게, nonPassable구역이 {np}개 적게 생성되었습니다.");
     }
 
     private bool CanPlaceTrafficArea(RectInt cur) => CheckDistance(cur) && IsConnected(cur);
@@ -135,10 +188,10 @@ public class ObstacleGenerator : MonoBehaviour
     {
         var minDistance = eachTrafficAreaMinDistance * eachTrafficAreaMinDistance;
         
-        foreach (var area in _trafficArea)
+        foreach (var area in _trafficAreas)
         {
-            var dx = Mathf.Max(0, area.xMin - cur.xMax, cur.xMin - area.xMax);
-            var dy = Mathf.Max(0, area.yMin - cur.yMax, cur.yMin - area.yMax);
+            var dx = Mathf.Max(0, area.Bounds.xMin - cur.xMax, cur.xMin - area.Bounds.xMax);
+            var dy = Mathf.Max(0, area.Bounds.yMin - cur.yMax, cur.yMin - area.Bounds.yMax);
             if(minDistance > dx * dx + dy * dy)
                 return false;
         }
@@ -189,7 +242,7 @@ public class ObstacleGenerator : MonoBehaviour
             var pos = queue.Dequeue();
             reached++;
 
-            foreach (var dir in _dirs)
+            foreach (var dir in Dirs)
             {
                 var next = pos + dir;
                 
@@ -213,16 +266,16 @@ public class ObstacleGenerator : MonoBehaviour
 
         var pos = new Vector2Int(x, y);
 
-        foreach (var area in _trafficArea)
+        foreach (var area in _trafficAreas)
         {
-            if (area.Contains(pos))
+            if (area.Bounds.Contains(pos))
                 return false;
         }
         
         return !candidate.Contains(pos);
     }
     
-    private void Shuffle(List<RectInt> list, Random prng)
+    private void Shuffle(List<(RectInt, bool)> list, Random prng)
     {
         for (var i = list.Count - 1; i > 0; --i)
         {
@@ -234,7 +287,7 @@ public class ObstacleGenerator : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        if (_trafficArea == null)
+        if (_trafficAreas == null)
             return;
 
         var layout = GetComponent<CityGenerator>().CityLayout;
@@ -243,17 +296,31 @@ public class ObstacleGenerator : MonoBehaviour
 
         Gizmos.color = Color.yellow;
 
-        foreach (var rect in _trafficArea)
+        foreach (var area in _trafficAreas)
         {
             // ConvertCellPosToPoint = 셀 중심에서 반 칸 뺀 "모서리".
             // xMax/yMax는 끝 미포함이라 그대로 넣으면 마지막 칸의 바깥 모서리가 된다.
-            var min = layout.ConvertCellPosToPoint(rect.xMin, rect.yMin);
-            var max = layout.ConvertCellPosToPoint(rect.xMax, rect.yMax);
+            var min = layout.ConvertCellPosToPoint(area.Bounds.xMin, area.Bounds.yMin);
+            var max = layout.ConvertCellPosToPoint(area.Bounds.xMax, area.Bounds.yMax);
 
             var center = (min + max) * 0.5f + Vector3.up * 0.1f;
             var size = new Vector3(max.x - min.x, 0f, max.z - min.z);
 
             Gizmos.DrawWireCube(center, size);
         }
+    }
+}
+
+public readonly struct TrafficArea
+{
+    public RectInt Bounds { get; }
+    public bool IsHorizontal { get; }
+    public bool IsPassable { get; }
+
+    public TrafficArea(RectInt bounds, bool isHorizontal, bool isPassable)
+    {
+        Bounds = bounds;
+        IsHorizontal = isHorizontal;
+        IsPassable = isPassable;
     }
 }

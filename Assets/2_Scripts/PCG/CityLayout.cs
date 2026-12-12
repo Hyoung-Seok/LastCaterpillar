@@ -10,7 +10,7 @@ public class CityLayout
     public int CellSize { get; private set; }
     public List<(int startPos, int width)> HorizontalRoad {get; private set;}
     public List<(int startPos, int width)> VerticalRoad {get; private set;}
-    public List<RectInt> TrafficArea {get; private set;}
+    public List<TrafficArea> TrafficArea {get; private set;}
     public readonly ECellType[,] Cells;
     
     public CityLayout(int seed, int playableWidth, int playableHeight, int marginPerSide, int cellSize)
@@ -55,7 +55,7 @@ public class CityLayout
         VerticalRoad = verticalRoad;
     }
     
-    public void SetTrafficArea(List<RectInt> trafficArea) => TrafficArea = trafficArea;
+    public void SetTrafficArea(List<TrafficArea> trafficArea) => TrafficArea = trafficArea;
     
     public Vector2Int? NearRoadDirection(int x, int y, int depth, System.Random rng)
     {
