@@ -57,7 +57,7 @@ GameObject:
   - component: {fileID: 3686713651896364616}
   - component: {fileID: 6902553965509365345}
   m_Layer: 0
-  m_Name: SE_CheckpointP_01
+  m_Name: SE_Checkpoint_P_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -273,7 +273,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a610b6eca6ad5674284ef3f3e71fbaf5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.462
+      value: -1.1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a610b6eca6ad5674284ef3f3e71fbaf5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -281,7 +281,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a610b6eca6ad5674284ef3f3e71fbaf5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.93
+      value: 0.63
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a610b6eca6ad5674284ef3f3e71fbaf5, type: 3}
       propertyPath: m_LocalRotation.w

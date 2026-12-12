@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = System.Random;
 
@@ -13,13 +14,17 @@ public class ObstacleGenerator : MonoBehaviour
     [SerializeField, Min(0), Tooltip("맵에 존재하는 교통 체증 구역 개수")] private int passableTrafficAreaCount = 3;
     [SerializeField, Min(0), Tooltip("맵에 존재하는 통행 불가능한 교통 체증 구역 개수")] private int nonPassableTrafficAreaCount = 1;
     [SerializeField, Min(1), Tooltip("각 교통 체증 간 최소 거리(칸)")] private int eachTrafficAreaMinDistance = 15;
+    [SerializeField, Min(1)] private int smallRoadMaxEntryExitCount = 1;
+    [SerializeField, Min(2)] private int largeRoadMaxEntryExitCount = 3;
 
     [Header("Test Object")] 
-    [SerializeField] private TrafficModule startEndPoint;
+    [SerializeField] private TrafficModule nonPassablePoint;
+    [SerializeField] private TrafficModule passablePoint;
     
     private CityLayout _layout;
     private List<TrafficArea> _trafficAreas;
-    
+
+    private const int SmallRoadSpan = 4;
     private static readonly Vector2Int[] Dirs =
     {
         Vector2Int.up,
@@ -58,26 +63,44 @@ public class ObstacleGenerator : MonoBehaviour
             var length = area.IsHorizontal ? area.Bounds.width : area.Bounds.height;    // along 방향 칸 수(t)
             var span = area.IsHorizontal ? area.Bounds.height : area.Bounds.width;      // across 방향 칸 수(k)
 
-            PlaceCap(area.Bounds, along, across, length, span, true);
-            PlaceCap(area.Bounds, along, across, length, span, false);
+            var areaRng = new Random(Hash(_layout.Seed, area.Bounds.xMin, area.Bounds.yMin));
+
+            PlaceCap(area, along, across, length, span, areaRng, true);
+            PlaceCap(area, along, across, length, span, areaRng, false);
         }
     }
 
-    private void PlaceCap(RectInt bounds, Vector2Int along, Vector2Int across, int length, int span, bool isStart)
+    private void PlaceCap(TrafficArea area, Vector2Int along, Vector2Int across, int length, int span, Random rng, bool isStart)
     {
+        var bounds = area.Bounds;
         var startCell = isStart ? bounds.min : bounds.min + along * (length - 1);
         var outWard = isStart ? -along : along;
         var rot = Quaternion.LookRotation(new Vector3(outWard.x, 0, outWard.y));
+        
+        // 최대로 몇 개의 입출구를 뚫을지 계산
+        var entryCount = span <= SmallRoadSpan ? rng.Next(1, smallRoadMaxEntryExitCount + 1) : 
+            rng.Next(1, largeRoadMaxEntryExitCount + 1);
+        entryCount = Mathf.Min(entryCount, span);
 
+        var entryIndices = new List<int>();
+        for (var i = 0; i < span; ++i)
+        {
+            entryIndices.Add(i);
+        }
+        
+        Shuffle(entryIndices, rng);
+        var entryHashSet = entryIndices.Take(entryCount).ToHashSet();
+        
         for (var i = 0; i < span; ++i)
         {
             var cur = startCell + across * i;
             var pos = _layout.ConvertCellPosToWorld(cur.x, cur.y);
+            var obj = area.IsPassable && entryHashSet.Contains(i) ? passablePoint : nonPassablePoint;
 
-            Instantiate(startEndPoint, pos, rot, trafficAreaParent);
+            Instantiate(obj, pos, rot, trafficAreaParent);
         }
     }
-
+    
     private List<(RectInt bound, bool isHorizontal)> CollectTrafficArea()
     {
         var horizontalRoads = _layout.HorizontalRoad;
@@ -275,7 +298,7 @@ public class ObstacleGenerator : MonoBehaviour
         return !candidate.Contains(pos);
     }
     
-    private void Shuffle(List<(RectInt, bool)> list, Random prng)
+    private static void Shuffle<T>(List<T> list, Random prng)
     {
         for (var i = list.Count - 1; i > 0; --i)
         {
@@ -284,6 +307,8 @@ public class ObstacleGenerator : MonoBehaviour
             (list[i],  list[j]) = (list[j], list[i]);
         }
     }
+
+    private static int Hash(int seed, int x, int y) => seed * 73856093 ^ x * 19349663 ^ y * 83492791;
 
     private void OnDrawGizmos()
     {
