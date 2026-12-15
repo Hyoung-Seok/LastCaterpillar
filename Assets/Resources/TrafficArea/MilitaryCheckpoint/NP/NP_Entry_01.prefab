@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8216198175597970579}
   - component: {fileID: 4986336083061841900}
   m_Layer: 0
-  m_Name: SE_Checkpoint_NP_01
+  m_Name: NP_Entry_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

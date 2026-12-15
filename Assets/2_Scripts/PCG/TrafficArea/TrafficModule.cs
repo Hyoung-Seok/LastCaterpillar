@@ -16,6 +16,33 @@ public class TrafficModule : MonoBehaviour
         new Vector2Int(-1, -1),
         new Vector2Int(1, -1),
     };
+
+    /// <summary>
+    /// 인덱스 0=왼위, 1=오위, 2=왼아래, 3=오아래, 위=+Z / 열 관통 = 같은 x의 모든 칸이 열림
+    /// </summary>
+    public bool HasPassableColumn()
+    {
+        var side =  Mathf.RoundToInt(Mathf.Sqrt(blockedSubCells.Length));
+        
+        for (var x = 0; x < side; x++)
+        {
+            var isBlocked = false;
+
+            for (var y = 0; y < side; y++)
+            {
+                if (blockedSubCells[y * side + x])
+                {
+                    isBlocked = true;
+                    break;
+                }
+            }
+
+            if (!isBlocked)
+                return true;
+        }
+
+        return false;
+    }
      
     private void OnDrawGizmosSelected()
     {

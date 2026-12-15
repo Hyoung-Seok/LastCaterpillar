@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eed64040abc147b4486d42eb80de516b, type: 3}
+  m_Name: TrafficCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::TrafficCatalog
+  concepts:
+  - name: MilitaryCheckpoint
+    passable:
+    - {fileID: 2681195374096746034, guid: 82b0b9746cfc9b74484844e062ea90f7, type: 3}
+    - {fileID: 6902553965509365345, guid: a2430de9ac8fa844b8591b4415240cca, type: 3}
+    nonPassable:
+    - {fileID: 4986336083061841900, guid: 65c04fd31edd5974b98b32dbc3502136, type: 3}
+    fill: []

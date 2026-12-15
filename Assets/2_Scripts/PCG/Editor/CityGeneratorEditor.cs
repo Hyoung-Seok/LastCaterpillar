@@ -15,6 +15,9 @@ public class CityGeneratorEditor : Editor
         
         if (GUILayout.Button("Generate"))
         {
+            var trafficAssetLoader = new TrafficAssetLoader();
+            trafficAssetLoader.Bake();
+            
             generator.GenerateCity();
             SceneView.RepaintAll();
         }
