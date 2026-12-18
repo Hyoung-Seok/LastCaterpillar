@@ -7,22 +7,33 @@ public class TrafficAreaBuilder : MonoBehaviour
 {
     [Header("Components")]
     [SerializeField] private Transform trafficAreaParent;
-    
-    [Header("Test Object")] 
-    [SerializeField] private TrafficModule nonPassablePoint;
-    [SerializeField] private TrafficModule passablePoint;
+    [SerializeField] private TrafficCatalog catalog;
     
     private const int SmallRoadSpan = 4;
     
     public void Build(CityLayout layout, int smallRoadEntryCount, int largeRoadEntryCount)
     {
+        if (catalog == null)
+        {
+            Debug.LogWarning("[TrafficAreaBuilder] TrafficCatalog가 비어있습니다.");
+            return;
+        }
+
+        if (catalog.Concepts.Count == 0)
+        {
+            Debug.LogWarning("[TrafficAreaBuilder] TrafficCatalog의 요소가 비어있습니다.");
+            return;
+        }
+        
         foreach (var area in layout.TrafficAreas)
         {
             var areaRng = new Random(Hash(layout.Seed, area.Bounds.xMin, area.Bounds.yMin));
+            
             var maxEntry = area.Span <= SmallRoadSpan ? smallRoadEntryCount : largeRoadEntryCount;
+            var concepts = catalog.Concepts[areaRng.Next(catalog.Concepts.Count)];
 
-            PlaceCap(area, layout, maxEntry, areaRng, true);
-            PlaceCap(area, layout, maxEntry, areaRng, false);
+            PlaceCap(area, concepts, layout, maxEntry, areaRng, true);
+            PlaceCap(area, concepts, layout, maxEntry, areaRng, false);
         }
     }
 
@@ -34,7 +45,7 @@ public class TrafficAreaBuilder : MonoBehaviour
         }
     }
 
-    private void PlaceCap(TrafficArea area, CityLayout layout, int maxEntry, 
+    private void PlaceCap(TrafficArea area, TrafficConcept concept, CityLayout layout, int maxEntry, 
         Random rng, bool isStart)
     {
         var bounds = area.Bounds;
@@ -58,7 +69,8 @@ public class TrafficAreaBuilder : MonoBehaviour
         {
             var cur = startCell + area.Across * i;
             var pos = layout.ConvertCellPosToWorld(cur.x, cur.y);
-            var obj = area.IsPassable && entryHashSet.Contains(i) ? passablePoint : nonPassablePoint;
+            var pool = area.IsPassable && entryHashSet.Contains(i) ? concept.Passable : concept.NonPassable;
+            var obj = pool[rng.Next(pool.Count)];
 
             Instantiate(obj, pos, rot, trafficAreaParent);
         }

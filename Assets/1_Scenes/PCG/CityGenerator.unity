@@ -174004,8 +174004,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrafficAreaBuilder
   trafficAreaParent: {fileID: 519155322}
-  nonPassablePoint: {fileID: 4986336083061841900, guid: 65c04fd31edd5974b98b32dbc3502136, type: 3}
-  passablePoint: {fileID: 6902553965509365345, guid: a2430de9ac8fa844b8591b4415240cca, type: 3}
+  catalog: {fileID: 11400000, guid: af76886f54ac9fe46b915c5bcc400507, type: 2}
 --- !u!1 &318968660
 GameObject:
   m_ObjectHideFlags: 0
