@@ -10,6 +10,10 @@ public class TrafficAreaBuilder : MonoBehaviour
     [SerializeField] private TrafficCatalog catalog;
     
     private const int SmallRoadSpan = 4;
+
+    [Header("디버그 확인용")] 
+    [SerializeField] private bool isDrawing = false;
+    private CityLayout _layout;
     
     public void Build(CityLayout layout, int smallRoadEntryCount, int largeRoadEntryCount)
     {
@@ -24,6 +28,8 @@ public class TrafficAreaBuilder : MonoBehaviour
             Debug.LogWarning("[TrafficAreaBuilder] TrafficCatalog의 요소가 비어있습니다.");
             return;
         }
+        
+        _layout = layout;
         
         foreach (var area in layout.TrafficAreas)
         {
@@ -67,19 +73,89 @@ public class TrafficAreaBuilder : MonoBehaviour
         
         for (var i = 0; i < area.Span; ++i)
         {
+            // 놓이는 도시 셀의 좌표
             var cur = startCell + area.Across * i;
             var pos = layout.ConvertCellPosToWorld(cur.x, cur.y);
             var pool = area.IsPassable && entryHashSet.Contains(i) ? concept.Passable : concept.NonPassable;
             var obj = pool[rng.Next(pool.Count)];
 
             Instantiate(obj, pos, rot, trafficAreaParent);
+            
+            var rotated = obj.GetRotatedBlockedSubCells(rot);
+            area.UpdateSubCellBlocked(rotated, cur);
         }
     }
 
-    private void Fill()
+    private void Fill(TrafficArea area, TrafficConcept concept, Random rng)
     {
+        var count = (area.Length - 2) * area.Span;
+
+        var fillCount = Mathf.Min(count, GetFillCount(concept.Config, count, rng));
+        var shuffled = GetShuffledFillCoordinate(area.Bounds, area.IsHorizontal, rng);
+
+        // 셔플 리스트에서 하나 뽑기
+        // 뽑은 후에 BFS로 천체 칸 - 깔린 칸 만큼 이동 가능한지 확인
         
     }
 
+    private List<Vector2Int> GetShuffledFillCoordinate(RectInt bound, bool isHorizontal, Random rng)
+    {
+        var fillCoord = new List<Vector2Int>();
+        var xOffset = isHorizontal ? 1 : 0;
+        var yOffset = isHorizontal ? 0 : 1;
+        
+        for (var y = bound.yMin + yOffset; y < bound.yMax - yOffset; y++)
+        {
+            for (var x = bound.xMin + xOffset; x < bound.xMax - xOffset; x++)
+            {
+                fillCoord.Add(new Vector2Int(x, y));
+            }
+        }
+
+        PcgUtility.Shuffle(fillCoord, rng);
+        return fillCoord;
+    }
+
+    private int GetFillCount(ConceptConfig config, int count, Random rng)
+    {
+        var t = rng.NextDouble();
+        var fillRatio = config.MinFillRatio + (config.MaxFillRatio - config.MinFillRatio) * t;
+
+        return Mathf.RoundToInt(count * (float)fillRatio);
+    }
+
     private static int Hash(int seed, int x, int y) => seed * 73856093 ^ x * 19349663 ^ y * 83492791;
+
+    private void OnDrawGizmos()
+    {
+        if (!isDrawing || _layout?.TrafficAreas == null)
+            return;
+
+        foreach (var area in _layout.TrafficAreas)
+        {
+            var subCellBlocked = area.SubCellBlocked;
+            var bounds = area.Bounds;
+
+            var subCellSize = _layout.CellSize / 2f;
+            var half = subCellSize / 2f;
+            
+            var size = new Vector3(subCellSize, 0f, subCellSize);
+
+            for (var x = 0; x < subCellBlocked.GetLength(0); x++)
+            {
+                for (var y = 0; y < subCellBlocked.GetLength(1); y++)
+                {
+                    var cityCell = new Vector2Int(bounds.xMin + (x / 2), bounds.yMin + (y / 2));
+                    var inSubCell = new Vector2Int(x % 2, y % 2);   // 그 칸의 왼(0)/오(1), 아래(0)/위(1)
+                    
+                    var cityCenter = _layout.ConvertCellPosToWorld(cityCell.x, cityCell.y);
+                    var pos = cityCenter + new Vector3((inSubCell.x * 2 - 1) * half, 0, (inSubCell.y * 2 - 1) * half);
+                    
+                    var color = subCellBlocked[x, y] ? Color.red : Color.green;
+                    Gizmos.color = color;
+                    Gizmos.DrawWireCube(pos, size);
+                }
+            }
+        }
+    }
 }

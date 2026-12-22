@@ -43,7 +43,29 @@ public class TrafficModule : MonoBehaviour
 
         return false;
     }
-     
+
+    public bool[] GetRotatedBlockedSubCells(Quaternion rotation)
+    {
+        var result = new bool[blockedSubCells.Length];
+
+        for (var i = 0; i < blockedSubCells.Length; i++)
+        {
+            var dir = Dirs[i];
+            var rotated = rotation * new Vector3(dir.x, 0f, dir.y);
+
+            var x = Mathf.RoundToInt(rotated.x);
+            var z =  Mathf.RoundToInt(rotated.z);
+            
+            // z가 양수라면 윗줄이므로 0, 음수라면 아랫줄이므로 2부터 시작(행)
+            var row = z > 0 ? 0 : 2;
+            // x가 양수라면 오른쪽 열이므로 1, 음수라면 왼쪽 열이므로 0(열)
+            var col = x > 0 ? 1 : 0;
+            result[row + col] =  blockedSubCells[i];
+        }
+
+        return result;
+    }
+    
     private void OnDrawGizmosSelected()
     {
         if (!isDebug || blockedSubCells?.Length != SubCellCount)
