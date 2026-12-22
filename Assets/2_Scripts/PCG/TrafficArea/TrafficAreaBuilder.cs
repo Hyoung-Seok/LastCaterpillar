@@ -76,5 +76,10 @@ public class TrafficAreaBuilder : MonoBehaviour
         }
     }
 
+    private void Fill()
+    {
+        
+    }
+
     private static int Hash(int seed, int x, int y) => seed * 73856093 ^ x * 19349663 ^ y * 83492791;
 }

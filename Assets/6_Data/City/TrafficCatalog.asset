@@ -19,4 +19,10 @@ MonoBehaviour:
     - {fileID: 6902553965509365345, guid: a2430de9ac8fa844b8591b4415240cca, type: 3}
     nonPassable:
     - {fileID: 4986336083061841900, guid: 65c04fd31edd5974b98b32dbc3502136, type: 3}
-    fill: []
+    fill:
+    - {fileID: 1755081545946794663, guid: 1b2d6b975f616d54cba89fcdd5dbf6de, type: 3}
+    - {fileID: 980332501077048648, guid: c00660988793760489fd7d569de67ee0, type: 3}
+    - {fileID: 4738663900886023653, guid: c5b0eb7a6e936fc46b46f4cd1e3667bd, type: 3}
+    - {fileID: 1273440111642674796, guid: c9dc511c9b964ea4aabcbdbcf4252f77, type: 3}
+    - {fileID: 8374497527800363462, guid: e0a4356b9b64d9b43a64437e12271c56, type: 3}
+    config: {fileID: 11400000, guid: 9023dbc6019f3eb47bb2f9a57a8d9704, type: 2}

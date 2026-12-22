@@ -12,6 +12,7 @@ public class TrafficAssetLoader
     private const string NonPassableFolderName = "NP";
     private const string PassableFolderName = "P";
     private const string FillFolderName = "Fill";
+    private const string ConceptConfigSoName = "ConceptConfig.asset";
 
     private enum TrafficAssetType
     {        
@@ -41,12 +42,13 @@ public class TrafficAssetLoader
         foreach (var conceptFolder in conceptFolders)
         {
             var conceptName = Path.GetFileName(conceptFolder);
+            var conceptConfig = AssetDatabase.LoadAssetAtPath<ConceptConfig>($"{conceptFolder}/{ConceptConfigSoName}");
             
             // 컨벤션 폴더 제외
             if(conceptName.StartsWith('_'))
                 continue;
             
-            var concept = BuildConcept(conceptFolder, conceptName);
+            var concept = BuildConcept(conceptFolder, conceptName, conceptConfig);
             
             if(IsUsable(concept))
                 conceptsList.Add(concept);
@@ -58,7 +60,7 @@ public class TrafficAssetLoader
         AssetDatabase.SaveAssetIfDirty(catalog);
     }
 
-    private TrafficConcept BuildConcept(string conceptFolder, string conceptName)
+    private TrafficConcept BuildConcept(string conceptFolder, string conceptName, ConceptConfig config)
     {
         var nonPassable = new List<TrafficModule>();
         var passable = new List<TrafficModule>();
@@ -109,7 +111,8 @@ public class TrafficAssetLoader
             }
         }
 
-        return new TrafficConcept(conceptName, passable: passable, nonPassable: nonPassable, fill: fill);
+        return new TrafficConcept(conceptName, passable: passable, nonPassable: nonPassable, fill: fill,
+            config: config);
     }
 
     private void WarnIfMaskMismatch(TrafficAssetType type, TrafficModule module, string path)
@@ -141,6 +144,12 @@ public class TrafficAssetLoader
         {
             Debug.LogWarning($"[TrafficAssetLoader] {concept.Name}의 Passable 리스트가 비어 있습니다. Passable 구역에 쓸 수 없습니다.");
             return false;
+        }
+
+        if (concept.Config == null)
+        {
+            Debug.LogWarning($"[TrafficAssetLoader] {concept.Name}의 config가 비어 있습니다.");
+            return false; 
         }
 
         return true;
