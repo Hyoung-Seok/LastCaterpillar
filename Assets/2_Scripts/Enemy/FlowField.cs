@@ -258,6 +258,27 @@ public class FlowField : MonoBehaviour
         var obstacleIndex = new HashSet<Vector2Int>();
         var subOffsetX = _layout.PlayableBounds.xMin * sub;
         var subOffsetY = _layout.PlayableBounds.yMin * sub;
+        
+        // TrafficArea 셀 검사
+        if (_layout.TrafficAreas != null)
+        {
+            foreach (var area in _layout.TrafficAreas)
+            {
+                var origin = (area.Bounds.min - _layout.PlayableBounds.min) * sub;
+
+                var width = area.SubCellBlocked.GetLength(0);
+                var height = area.SubCellBlocked.GetLength(1);
+
+                for (var x = 0; x < width; ++x)
+                {
+                    for (var y = 0; y < height; ++y)
+                    {
+                        if(area.SubCellBlocked[x,y])
+                            obstacleIndex.Add(origin + new Vector2Int(x,y));
+                    }
+                }
+            }
+        }
 
         // 장애물에 의해 막힌 셀 검사
         if (blockingObstacleParent != null)
