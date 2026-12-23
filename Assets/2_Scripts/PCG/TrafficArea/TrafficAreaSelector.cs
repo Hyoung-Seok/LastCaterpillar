@@ -7,14 +7,6 @@ public class TrafficAreaSelector
     private readonly CityLayout _layout;
     private readonly TrafficAreaConfig _config;
     
-    private static readonly Vector2Int[] Dirs =
-    {
-        Vector2Int.up,
-        Vector2Int.down,
-        Vector2Int.left,
-        Vector2Int.right
-    };
-    
     public TrafficAreaSelector(CityLayout layout, TrafficAreaConfig config)
     {
         _layout = layout;
@@ -194,7 +186,7 @@ public class TrafficAreaSelector
             var pos = queue.Dequeue();
             reached++;
 
-            foreach (var dir in Dirs)
+            foreach (var dir in PcgUtility.Dirs)
             {
                 var next = pos + dir;
                 

@@ -40,6 +40,7 @@ public class TrafficAreaBuilder : MonoBehaviour
 
             PlaceCap(area, concepts, layout, maxEntry, areaRng, true);
             PlaceCap(area, concepts, layout, maxEntry, areaRng, false);
+            Fill(area, concepts, areaRng);
         }
     }
 
@@ -88,14 +89,91 @@ public class TrafficAreaBuilder : MonoBehaviour
 
     private void Fill(TrafficArea area, TrafficConcept concept, Random rng)
     {
+        if (concept.Fill.Count <= 0)
+            return;
+        
         var count = (area.Length - 2) * area.Span;
 
-        var fillCount = Mathf.Min(count, GetFillCount(concept.Config, count, rng));
+        var totalFillCount = Mathf.Min(count, GetFillCount(concept.Config, count, rng));
+        var curFillCount = 0;
         var shuffled = GetShuffledFillCoordinate(area.Bounds, area.IsHorizontal, rng);
 
-        // 셔플 리스트에서 하나 뽑기
-        // 뽑은 후에 BFS로 천체 칸 - 깔린 칸 만큼 이동 가능한지 확인
+        for (var i = 0; i < shuffled.Count; ++i)
+        {
+            if (curFillCount >= totalFillCount)
+                break;
+            
+            var fillObj = concept.Fill[rng.Next(concept.Fill.Count)];
+            var rot = Quaternion.identity;      // fill 모듈의 로테이션 값 설정. 지금은 고정
+            var rotated = fillObj.GetRotatedBlockedSubCells(rot);
+            var placeIndex = shuffled[i];
+            
+            area.UpdateSubCellBlocked(rotated, placeIndex);
+
+            if (area.IsPassable && !IsConnected(area))
+            {
+                area.UpdateSubCellBlocked(new bool[4], placeIndex);
+                continue;
+            }
+
+            curFillCount++;
+            Instantiate(fillObj, _layout.ConvertCellPosToWorld(placeIndex.x, placeIndex.y), rot, trafficAreaParent);
+        }
+
+        if (curFillCount < totalFillCount)
+        {
+            Debug.LogWarning($"[TrafficAreaBuilder]({area.Bounds}) 배치되어야 할 개수({totalFillCount}) " +
+                             $"보다 적게 배치되었습니다({curFillCount}).");
+        }
+    }
+
+    private bool IsConnected(TrafficArea area)
+    {
+        var subCellBlocked = area.SubCellBlocked;
+        var width = subCellBlocked.GetLength(0);
+        var height = subCellBlocked.GetLength(1);
         
+        var queue = new Queue<Vector2Int>();
+        var visited = new bool[width * height];
+        
+        var length = area.IsHorizontal ? height : width;
+
+        for (var i = 0; i < length; ++i)
+        {
+            var cell = area.Across * i;
+            
+            if(subCellBlocked[cell.x, cell.y])
+                continue;
+            
+            visited[cell.y *  width + cell.x] = true;
+            queue.Enqueue(cell);
+        }
+
+        while (queue.Count > 0)
+        {
+            var pos = queue.Dequeue();
+            var isEnd = area.IsHorizontal ? pos.x == width - 1 : pos.y == height - 1;
+
+            if (isEnd)
+                return true;
+
+            foreach (var dir in PcgUtility.Dirs)
+            {
+                var next = pos + dir;
+                
+                if(next.x < 0 || next.y < 0 || next.x >= width || next.y >= height)
+                    continue;
+                if(visited[next.y *  width + next.x])
+                    continue;
+                if(subCellBlocked[next.x, next.y])
+                    continue;
+                
+                visited[next.y * width + next.x] = true;
+                queue.Enqueue(next);
+            }
+        }
+
+        return false;
     }
 
     private List<Vector2Int> GetShuffledFillCoordinate(RectInt bound, bool isHorizontal, Random rng)
