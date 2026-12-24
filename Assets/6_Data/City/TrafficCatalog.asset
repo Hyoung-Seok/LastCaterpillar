@@ -20,9 +20,14 @@ MonoBehaviour:
     nonPassable:
     - {fileID: 4986336083061841900, guid: 65c04fd31edd5974b98b32dbc3502136, type: 3}
     fill:
-    - {fileID: 1755081545946794663, guid: 1b2d6b975f616d54cba89fcdd5dbf6de, type: 3}
-    - {fileID: 980332501077048648, guid: c00660988793760489fd7d569de67ee0, type: 3}
-    - {fileID: 4738663900886023653, guid: c5b0eb7a6e936fc46b46f4cd1e3667bd, type: 3}
-    - {fileID: 1273440111642674796, guid: c9dc511c9b964ea4aabcbdbcf4252f77, type: 3}
-    - {fileID: 8374497527800363462, guid: e0a4356b9b64d9b43a64437e12271c56, type: 3}
+    - {fileID: 5448398917570794268, guid: 1b2d6b975f616d54cba89fcdd5dbf6de, type: 3}
+    - {fileID: 1061501936583748699, guid: 3fc4326f47d3b044c9f9bcc634993ea3, type: 3}
+    - {fileID: 4957265569628443028, guid: 77ba98e766158c346831b63c35ecdcd8, type: 3}
+    - {fileID: 4259423819970317985, guid: a22d6481685f36a408f01672ab9440a7, type: 3}
+    - {fileID: 2495788855183094955, guid: a45985359ceb296448447167d15e71b4, type: 3}
+    - {fileID: 7218140842441308922, guid: c00660988793760489fd7d569de67ee0, type: 3}
+    - {fileID: 5309934738134972371, guid: c8d93ee753fa0394da8e989454b1d47b, type: 3}
+    - {fileID: 1798017940512228587, guid: c9dc511c9b964ea4aabcbdbcf4252f77, type: 3}
+    - {fileID: 7539074290934371235, guid: d64ff02281d808145b35d819b00c638c, type: 3}
+    - {fileID: 5588102258710803189, guid: e0a4356b9b64d9b43a64437e12271c56, type: 3}
     config: {fileID: 11400000, guid: 9023dbc6019f3eb47bb2f9a57a8d9704, type: 2}
